@@ -22,3 +22,14 @@ dialog{border-radius:6px;width:min(540px,calc(100% - 30px))}dialog::backdrop{bac
 @media(max-width:374px){#inline-game{padding:17px}.inline-heading h2{font-size:20px}#inline-game .award-box{padding:13px;grid-template-columns:39px 1fr;gap:5px 10px}#inline-game .award-symbol{width:39px;height:39px}#inline-game .award-box h3{font-size:21px}}
 .inline-phone-row input{min-height:50px}
 @media(max-width:767px){.inline-phone-row input{flex:none;width:100%;height:50px}}
+/* One bounded sequence: mechanical start, sector feedback, precise seating. */
+.wheel-rim-light{position:absolute;inset:1.4%;z-index:1;pointer-events:none;border-radius:50%;opacity:0;background:conic-gradient(from -35deg,transparent 0% 50%,#ffffff00 53%,#ffffffbf 58%,transparent 65% 84%,#ffe180aa 90%,transparent 96%);mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px))}
+.wheel-wrap .pointer{transform-origin:50% 12%;will-change:auto}
+.wheel-wrap.is-spinning .pointer{will-change:transform}
+.wheel-wrap.is-spinning .wheel-hub{cursor:default}
+.wheel-hub:disabled{opacity:1}
+.wheel-wrap.is-winner .wheel-hub{background:#ffc700;color:#202439;border-color:#ffe796}
+.wheel-segment.is-winning{stroke:#ffc700;stroke-width:3;stroke-linejoin:round}
+#inline-game .award-box{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.wheel-rim-light{display:none}.wheel-wrap .pointer{transform:none!important}}
+@media(min-width:768px){.inline-phone-row .primary{flex:0 0 150px;width:150px;padding-inline:10px}}
