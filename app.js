@@ -3,13 +3,49 @@
 const $=s=>document.querySelector(s);
 const prizes=[{id:'rub1500',label:'Скидка 1 500 ₽',amount:1500,weight:35},{id:'rub2000',label:'Скидка 2 000 ₽',amount:2000,weight:25},{id:'rub3000',label:'Скидка 3 000 ₽',amount:3000,weight:15},{id:'rub4000',label:'Скидка 4 000 ₽',amount:4000,weight:8},{id:'rub5000',label:'Скидка 5 000 ₽',amount:5000,weight:5,restricted:true},{id:'drive2',label:'2 часа вождения',hours:2,weight:8},{id:'drive4',label:'4 часа вождения',hours:4,weight:4}];
 const segments=['rub1500','rub2000','drive2','rub3000','rub1500','rub4000','drive4','rub5000'];
-const fills=['#fff','#ecf0f4','#00a0e3','#fff','#ecf0f4','#fff','#00a0e3','#ffc700'];
-function wheel(svg){
-const ns='http://www.w3.org/2000/svg';const make=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;return n;};
-svg.append(make('circle',{cx:250,cy:250,r:243,fill:'#202439'}),make('circle',{cx:250,cy:250,r:234,fill:'none',stroke:'#7ba7c2','stroke-width':2,'stroke-dasharray':'2 14'}));
-const rotor=make('g',{class:'rotor'});
-segments.forEach((id,i)=>{const a=(-112.5+i*45)*Math.PI/180,b=a+Math.PI/4;const point=t=>[250+220*Math.cos(t),250+220*Math.sin(t)];const p=point(a),q=point(b);rotor.append(make('path',{d:`M250 250L${p[0]} ${p[1]}A220 220 0 0 1 ${q[0]} ${q[1]}Z`,class:'wheel-segment','data-sector':i,fill:fills[i],stroke:'#c1d9e7','stroke-width':1}));const g=make('g',{transform:`rotate(${i*45} 250 250)`,fill:'#202439','text-anchor':'middle','font-family':'Ubuntu, sans-serif','font-weight':700});const prize=prizes.find(x=>x.id===id);g.append(make('text',{x:250,y:81,'font-size':26},prize.amount?prize.amount.toLocaleString('ru-RU'):String(prize.hours)+' часа'));g.append(make('text',{x:250,y:103,'font-size':13},prize.amount?'₽':'вождения'));if(prize.restricted)g.append(make('text',{x:250,y:124,'font-size':10},'МАКСИМУМ'));rotor.append(g);});
-svg.append(rotor,make('circle',{cx:250,cy:250,r:61,fill:'#bddcea'}));
+function wheel(svg) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const make = (tag, attrs, value) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, val);
+    if (value) node.textContent = value;
+    return node;
+  };
+  const defs = make('defs', {});
+  const rim = make('radialGradient', { id: 'wheel-rim', cx: '.42', cy: '.3', r: '.75' });
+  rim.append(make('stop', { offset: 0, 'stop-color': '#34516c' }), make('stop', { offset: 1, 'stop-color': '#14243b' }));
+  const pale = make('linearGradient', { id: 'wheel-pale', x1: 0, y1: 0, x2: 1, y2: 1 });
+  pale.append(make('stop', { offset: 0, 'stop-color': '#f4f8fc' }), make('stop', { offset: 1, 'stop-color': '#e5edf4' }));
+  defs.append(rim, pale);
+  svg.append(defs, make('circle', { cx: 250, cy: 250, r: 243, fill: 'url(#wheel-rim)' }));
+  // Individual points stay crisp around the stationary outer rim.
+  for (let i = 0; i < 64; i++) {
+    const a = i * Math.PI / 32;
+    svg.append(make('circle', { cx: 250 + 234 * Math.cos(a), cy: 250 + 234 * Math.sin(a), r: 1.15, fill: '#f5fbff', opacity: .85 }));
+  }
+  const rotor = make('g', { class: 'rotor' });
+  segments.forEach((id, i) => {
+    const angle = (-90 + i * 45) * Math.PI / 180;
+    const start = angle - Math.PI / 8, end = angle + Math.PI / 8;
+    const point = a => [250 + 222 * Math.cos(a), 250 + 222 * Math.sin(a)];
+    const from = point(start), to = point(end);
+    const prize = prizes.find(p => p.id === id);
+    const fill = prize.hours ? '#007faf' : prize.restricted ? '#ffc700' : (i === 1 || i === 4 ? 'url(#wheel-pale)' : '#fff');
+    rotor.append(make('path', { d: `M250 250L${from[0]} ${from[1]}A222 222 0 0 1 ${to[0]} ${to[1]}Z`, class: 'wheel-segment', 'data-sector': i, fill, stroke: '#dce6ef', 'stroke-width': .9 }));
+    const radius = prize.hours ? 153 : prize.restricted ? 155 : 167;
+    const label = make('g', { transform: `translate(${250 + radius * Math.cos(angle)} ${250 + radius * Math.sin(angle)})` });
+    const copy = make('g', { class: 'wheel-label-copy', fill: prize.hours ? '#fff' : '#14233b', 'text-anchor': 'middle', 'font-family': 'Ubuntu, sans-serif', 'font-weight': 700 });
+    if (prize.hours) {
+      copy.append(make('text', { x: 0, y: -3, 'font-size': 28 }, `${prize.hours} часа`), make('text', { x: 0, y: 20, 'font-size': 20, 'font-weight': 500 }, 'вождения'));
+    } else if (prize.restricted) {
+      copy.append(make('text', { x: 0, y: -12, 'font-size': 28 }, '5 000 ₽'), make('text', { x: 0, y: 9, 'font-size': 15 }, 'пакет'), make('text', { x: 0, y: 28, 'font-size': 14 }, '«МАКСИМУМ»'));
+    } else {
+      copy.append(make('text', { x: 0, y: 9, 'font-size': 28 }, `${prize.amount.toLocaleString('ru-RU')} ₽`));
+    }
+    label.append(copy);
+    rotor.append(label);
+  });
+  svg.append(rotor, make('circle', { cx: 250, cy: 250, r: 64, fill: '#dcebf5' }));
 }
 wheel($('#hero-wheel'));
 const panel=$('#inline-game'),screen=$('#screen'),storeKey='orlan-wheel-demo-v1';let phone='',award=null,busy=false,forced='';
@@ -20,10 +56,10 @@ async function phoneKey(value){const bytes=await crypto.subtle.digest('SHA-256',
 let key='';
 function normalized(value){let d=value.replace(/\D/g,'');if(d.length===10)d='7'+d;if(d.length===11&&d[0]==='8')d='7'+d.slice(1);return /^7\d{10}$/.test(d)?d:null;}
 const mask=p=>`+7 (${p.slice(1,4)}) ${p.slice(4,7)}-${p.slice(7,9)}-${p.slice(9)}`;
-function stage(title,intro,view='phone'){panel.dataset.view=view;$('.promo-copy').classList.toggle('is-checkout',view==='checkout');$('#game-title').textContent=title;$('#game-intro').textContent=intro;screen.replaceChildren();$('#game-title').focus({preventScroll:true});}
+function stage(title,intro,view='phone'){panel.dataset.view=view;$('.promo-copy').dataset.view=view;$('.promo-copy').classList.toggle('is-checkout',view==='checkout');$('#game-title').textContent=title;$('#game-intro').textContent=intro;screen.replaceChildren();$('#game-title').focus({preventScroll:true});}
 function showError(message){const node=$('#form-error');if(node)node.textContent=message;}
 function openGame(){if(busy)return;if(!panel.hidden){($('#phone-input')||$('#game-title')).focus({preventScroll:true});return;}panel.hidden=false;$('#promo-welcome').hidden=true;if(award)result(true);else phoneForm();}
-function collapseGame(){if(busy)return;panel.hidden=true;$('.promo-copy').classList.remove('is-checkout');$('#promo-welcome').hidden=false;$('.promo-actions [data-open]').focus({preventScroll:true});}
+function collapseGame(){if(busy)return;panel.hidden=true;$('.promo-copy').dataset.view='welcome';$('.promo-copy').classList.remove('is-checkout');$('#promo-welcome').hidden=false;$('.promo-actions [data-open]').focus({preventScroll:true});}
 document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',()=>{openGame();if(!$('#promotion').getBoundingClientRect().height||$('#promotion').getBoundingClientRect().top>innerHeight)$('#promotion').scrollIntoView({block:'start'});}));
 $('.inline-close').onclick=collapseGame;
 document.querySelectorAll('dialog .close').forEach(n=>n.addEventListener('click',()=>n.closest('dialog').close()));
@@ -31,7 +67,7 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 function lockControls(locked){screen.querySelectorAll('input,button').forEach(n=>n.disabled=locked);$('.wheel-hub').disabled=locked;$('.inline-close').disabled=locked;$('#demo-settings').disabled=locked;$('#hero-wheel').setAttribute('aria-busy',String(locked));}
 function phoneForm(){
 if(busy)return;pointWheel('rub1500',false);$('#wheel-status').textContent='Без пустых секторов. Только полезные подарки.';stage('Подарок будет вашим','Введите телефон — после вращения сохраним за ним подарок. Без SMS-кода.');
-screen.innerHTML=`<form id="phone-form"><label for="phone-input">Номер телефона</label><div class="inline-phone-row"><input id="phone-input" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" autocomplete="off" required aria-describedby="phone-help"><button class="primary" id="spin-button" type="submit" disabled>Крутить колесо</button></div><p class="field-help visually-hidden" id="phone-help">Введите номер, чтобы появилась возможность крутить колесо.</p><label class="consent"><input type="checkbox" required><span>Принимаю <a href="#rules" id="rules-link">условия акции</a>. В демо данные сохраняются в браузере.</span></label><p class="error" id="form-error" role="alert"></p></form>`;
+screen.innerHTML=`<form id="phone-form"><label for="phone-input">Номер телефона</label><div class="inline-phone-row"><input id="phone-input" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" autocomplete="off" required aria-describedby="phone-help"><button class="primary" id="spin-button" type="submit" disabled>Крутить колесо</button></div><p class="field-help visually-hidden" id="phone-help">Введите номер, чтобы появилась возможность крутить колесо.</p><label class="consent"><input type="checkbox" required><span>Принимаю <a href="#rules" id="rules-link">условия акции</a>. В демо данные сохраняются в браузере.</span></label><p class="error" id="form-error" role="alert"></p></form><p class="phone-promise">${gift}<span>Подарок закрепляется за номером телефона.</span></p>`;
 $('#phone-input').value=phone?mask(phone):'';
 const update=()=>{const valid=!!normalized($('#phone-input').value);$('#spin-button').disabled=!valid;$('#phone-help').textContent=valid?'Номер введён. Нажмите «Крутить колесо», чтобы получить подарок.':'Введите номер, чтобы появилась возможность крутить колесо.';showError('');};
 $('#phone-input').oninput=update;update();

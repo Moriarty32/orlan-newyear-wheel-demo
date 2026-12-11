@@ -6,3 +6,4 @@ vk.svg, telegram.svg, max.svg, maks.svg, tel.svg, rutube.svg, license_no_circle.
 email_icon.png — оригинальная иллюстрация сайта, /local/image/email_icon.png.
 Источник: https://xn----7sbabh2chctdbd0au5g.xn--p1ai/ . Проверка дизайна 11.12.2026.
 SVG-колесо построено кодом в app.js.
+promo-road.svg и headline-rays.svg — авторская векторная графика по композиции референса, предоставленного заказчиком. Исходное изображение не используется как растровый фон. Геометрия и оформление колеса обновлены по тому же референсу.

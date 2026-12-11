@@ -2,6 +2,7 @@
 (() => {
   const wrap = document.querySelector('.wheel-wrap');
   let rotor;
+  let labels = [];
   const pointer = wrap.querySelector('.pointer');
   const hub = wrap.querySelector('.wheel-hub');
   const shadow = wrap.querySelector('.wheel-shadow');
@@ -40,6 +41,7 @@
 
   function reset() {
     rotor ||= document.querySelector('#hero-wheel .rotor');
+    labels = [...rotor.querySelectorAll('.wheel-label-copy')];
     cancelAnimationFrame(frame);
     frame = 0;
     for (const animation of animations) animation.cancel();
@@ -48,18 +50,33 @@
     wrap.dataset.motionPhase = 'idle';
     pointer.style.transform = '';
     rotor.style.willChange = '';
+    labels.forEach(label => { label.style.transformOrigin = '0 0'; label.style.transform = 'rotate(0deg)'; });
     rotor.querySelectorAll('.is-winning').forEach(node => node.classList.remove('is-winning'));
   }
 
   function pointAt(index, highlight = true) {
     reset();
     rotor.style.transformOrigin = '250px 250px';
-    rotor.style.transform = `rotate(${(360 - index * 45) % 360}deg)`;
+    const angle = (360 - index * 45) % 360;
+    rotor.style.transform = `rotate(${angle}deg)`;
+    labels.forEach(label => { label.style.transform = `rotate(${-angle}deg)`; });
     if (highlight) {
       rotor.querySelector(`[data-sector="${index}"]`)?.classList.add('is-winning');
       wrap.classList.add('is-winner');
     }
     wrap.dataset.motionPhase = 'finished';
+  }
+
+  function animateRotation(frames, options) {
+    const animation = animate(rotor, frames, options);
+    // Counter-rotate each label about its own centre: the wheel moves while
+    // all prize captions stay horizontal, including the final selected sector.
+    const counterFrames = frames.map(frame => ({
+      ...frame,
+      transform: `rotate(${-Number.parseFloat(frame.transform.slice(7))}deg)`
+    }));
+    labels.forEach(label => animate(label, counterFrames, options));
+    return animation;
   }
 
   async function play(index, onPhase) {
@@ -84,7 +101,7 @@
       { transform: 'scale(.96)', offset: 0.55 },
       { transform: 'scale(1)' }
     ], { duration: 330, easing: 'ease-in-out' });
-    await animate(rotor, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-7deg)' }], {
+    await animateRotation([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-7deg)' }], {
       duration: 160, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards'
     }).finished.catch(() => {});
 
@@ -95,7 +112,7 @@
       const t = i / 180;
       return { transform: `rotate(${-7 + distance * travel(t)}deg)`, offset: t };
     });
-    const spin = animate(rotor, frames, { duration, easing: 'linear', fill: 'forwards' });
+    const spin = animateRotation(frames, { duration, easing: 'linear', fill: 'forwards' });
     animate(light, [
       { opacity: 0, transform: 'rotate(-35deg)' },
       { opacity: 0.65, offset: 0.2 },
@@ -136,7 +153,7 @@
       cancelAnimationFrame(frame);
       pointer.style.transform = '';
       // Less than one degree of seating, always within the same winning sector.
-      const seating = animate(rotor, [
+      const seating = animateRotation([
         { transform: `rotate(${target + 0.4}deg)` },
         { transform: `rotate(${target}deg)` }
       ], { duration: reduced.matches ? 0 : 180, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
