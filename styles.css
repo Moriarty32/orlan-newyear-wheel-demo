@@ -121,3 +121,5 @@ dialog{border-radius:6px;width:min(540px,calc(100% - 30px))}dialog::backdrop{bac
 #promo-title span::after{content:"";position:absolute;right:-40px;top:-23px;width:36px;height:40px;background:url('assets/headline-rays.svg') center/contain no-repeat;pointer-events:none}
 @media(max-width:1199px){#promo-title span::after{width:26px;height:30px;right:-29px;top:-17px}}
 @media(max-width:767px){#promo-title span::after{width:22px;height:26px;right:-24px;top:-15px}}
+
+#inline-game[data-view=phone] .inline-heading{display:none}
