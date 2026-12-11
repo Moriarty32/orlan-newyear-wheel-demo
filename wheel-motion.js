@@ -88,7 +88,7 @@
       duration: 160, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards'
     }).finished.catch(() => {});
 
-    const duration = 4700;
+    const duration = 5200;
     const target = 1440 + (360 - index * 45) % 360;
     const distance = target + 7 + 0.4;
     const frames = Array.from({ length: 181 }, (_, i) => {
