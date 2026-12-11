@@ -33,3 +33,45 @@ dialog{border-radius:6px;width:min(540px,calc(100% - 30px))}dialog::backdrop{bac
 #inline-game .award-box{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.wheel-rim-light{display:none}.wheel-wrap .pointer{transform:none!important}}
 @media(min-width:768px){.inline-phone-row .primary{flex:0 0 150px;width:150px;padding-inline:10px}}
+/* The message changes in place; every state shares the same banner footprint. */
+.promotion{height:460px;min-height:460px;align-items:center}
+.promo-copy{height:460px;max-width:500px;min-width:0;padding:24px 0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px}
+#promo-welcome,#inline-game{grid-column:1;grid-row:1;align-self:center}
+#promo-title{font-size:36px;line-height:1.15}
+.promo-lead{font-size:20px;line-height:1.35;margin-top:18px}
+.promo-actions{margin-top:22px}
+.promo-foot{grid-column:1;grid-row:2;margin:0;font-size:11px;line-height:1.5}
+#inline-game{max-width:100%;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.inline-heading h2{font-size:28px;line-height:1.2}
+.inline-heading{align-items:center}
+.inline-close{min-width:44px;min-height:44px;text-align:right;font-size:12px}
+.inline-intro{font-size:15px;line-height:1.45;margin:8px 0 18px;max-width:430px}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+#inline-game .consent{font-size:11px;line-height:16px;margin:12px 0 0;max-width:430px}
+#inline-game .award-box{grid-template-columns:45px minmax(0,1fr);padding:0;margin:16px 0;background:none;gap:4px 13px}
+#inline-game .award-box h3{font-size:34px;line-height:1.15}
+#inline-game .award-symbol{width:44px;height:44px}
+#inline-game .award-box p{font-size:13px;line-height:18px}
+#inline-game .award-code{font-size:10px!important;margin-top:4px}
+#inline-game .result-info{font-size:12px;line-height:18px;margin:12px 0 16px;max-width:420px}
+#inline-game .full{max-width:400px}
+#inline-game .text-button{padding:9px 0;font-size:11px}
+#inline-game .primary.full{min-height:46px}
+#inline-game .checkout-summary{margin:8px 0}
+#inline-game .checkout-summary>div{padding:7px 0;font-size:13px;line-height:18px}
+#inline-game .checkout-summary .total{font-size:18px}
+#inline-game .field-help:not(.visually-hidden){font-size:11px;line-height:16px;margin:4px 0 12px}
+#inline-game .incompatible{font-size:12px;line-height:17px;padding:7px 10px;margin:8px 0}
+#inline-game select{height:44px}
+#inline-game label{margin-bottom:6px}
+#inline-game .payment-success{padding:10px 0 16px;text-align:left}
+#inline-game .payment-success>span{width:45px;height:45px;font-size:25px;margin:0 0 12px}
+#inline-game .payment-success h3{font-size:22px}
+#inline-game .payment-success p{font-size:14px;margin-top:7px}
+.wheel-scene{position:relative;align-self:center;top:auto;padding:20px 0}
+.wheel-wrap{width:380px;height:380px}
+@media(max-width:1024px) and (min-width:768px){.promotion{grid-template-columns:1.1fr 1fr}.promo-copy{padding-right:14px}#promo-title{font-size:32px}.promo-lead{font-size:18px}.wheel-wrap{width:310px;height:310px}.inline-heading h2{font-size:25px}.inline-intro{font-size:14px}.inline-phone-row{flex-direction:column}.inline-phone-row .primary{flex:none;width:100%;min-height:46px}.inline-phone-row input{flex:none;width:100%}#inline-game .award-box h3{font-size:28px}}
+@media(max-width:767px){.promotion{height:auto;min-height:0;display:flex;flex-direction:column;gap:0;align-items:stretch}.promo-copy{height:380px;max-width:none;padding:22px 0 12px;gap:10px}#promo-title{font-size:32px;line-height:1.14}.promo-lead{font-size:18px;line-height:1.4;margin-top:16px}.promo-actions{margin-top:20px}.promo-foot{font-size:10px;line-height:15px}#inline-game{padding:0;margin:0}.inline-heading h2{font-size:25px;line-height:1.15}.inline-intro{font-size:14px;line-height:20px;margin:7px 0 16px}.inline-phone-row{flex-direction:row;gap:8px}.inline-phone-row input{width:0;min-width:0;flex:1 1 0;height:48px;min-height:48px;font-size:16px}.inline-phone-row .primary{width:136px;min-width:136px;flex:0 0 136px;padding-inline:9px;font-size:12px;min-height:48px}#inline-game .award-box{margin:13px 0;grid-template-columns:39px minmax(0,1fr);gap:4px 11px}#inline-game .award-box h3{font-size:30px}#inline-game .award-symbol{width:38px;height:38px}#inline-game .award-symbol svg{width:23px;height:23px}#inline-game .award-box p{font-size:12px;line-height:17px}#inline-game .result-info{font-size:12px;margin:12px 0}#inline-game .primary.full{font-size:13px}.wheel-scene{align-self:stretch;padding:8px 0 20px}.wheel-wrap{width:280px;height:280px}.wheel-note{margin-top:7px;font-size:10px}.snow-one{top:17px;right:4px;width:25px;height:25px}#inline-game[data-view=checkout] .inline-heading h2{font-size:24px}#inline-game[data-view=checkout] .inline-heading{margin-bottom:5px}}
+@media(max-width:374px){.promo-copy{height:390px;padding-top:18px}#promo-title{font-size:29px}.promo-lead{font-size:17px}.inline-heading h2{font-size:23px}.inline-phone-row .primary{width:125px;min-width:125px;flex-basis:125px;font-size:12px}#inline-game .award-box h3{font-size:27px}.wheel-wrap{width:265px;height:265px}#inline-game[data-view=checkout] .inline-heading h2{font-size:22px}}
+.promo-copy.is-checkout{grid-template-rows:minmax(0,1fr);gap:0}
+.promo-copy.is-checkout .promo-foot{display:none}
