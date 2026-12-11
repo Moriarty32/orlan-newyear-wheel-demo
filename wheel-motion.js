@@ -17,14 +17,16 @@
   wrap.append(light);
 
   function travel(t) {
-    const acceleration = 0.17, braking = 0.29;
-    const area = acceleration / 2 + braking - acceleration + (1 - braking) / 3;
+    // Start with visible forward velocity on the first frame; no wind-up.
+    const acceleration = 0.12, braking = 0.32, initialSpeed = 0.22;
+    const accelerationArea = acceleration * (initialSpeed + (1 - initialSpeed) / 2);
+    const area = accelerationArea + braking - acceleration + (1 - braking) / 3;
     if (t <= acceleration) {
       const x = t / acceleration;
-      return acceleration * (x / 2 - Math.sin(Math.PI * x) / (2 * Math.PI)) / area;
+      return acceleration * (initialSpeed * x + (1 - initialSpeed) * (x / 2 - Math.sin(Math.PI * x) / (2 * Math.PI))) / area;
     }
-    const beforeBraking = acceleration / 2 + braking - acceleration;
-    if (t <= braking) return (acceleration / 2 + t - acceleration) / area;
+    const beforeBraking = accelerationArea + braking - acceleration;
+    if (t <= braking) return (accelerationArea + t - acceleration) / area;
     const x = Math.min(1, (t - braking) / (1 - braking));
     return (beforeBraking + (1 - braking) * (1 - (1 - x) ** 3) / 3) / area;
   }
@@ -53,7 +55,7 @@
   // instantly revealing the prize or consuming the entire spin off screen.
   function tween(duration, draw) {
     return new Promise(resolve => {
-      let elapsed = 0, last = null, done = false;
+      let elapsed = 0, last = document.hidden ? null : performance.now(), done = false;
       const finish = completed => {
         if (done) return;
         done = true;
@@ -63,7 +65,7 @@
       };
       function tick(timestamp) {
         if (document.hidden || done) { last = null; return; }
-        if (last !== null) elapsed += Math.min(100, Math.max(0, timestamp - last));
+        if (last !== null) elapsed += Math.max(0, timestamp - last);
         last = timestamp;
         const t = duration ? Math.min(1, elapsed / duration) : 1;
         draw(t);
@@ -118,26 +120,17 @@
     wrap.dataset.motionPhase = 'starting';
     onPhase('starting');
     try {
-      // A manual spin still visibly rotates with reduced-motion enabled. Reduce
-      // its distance and suppress the preload, pointer movement and light show.
+      // Reduced motion limits distance and decorations, not the manual spin.
       const quiet = reduced.matches;
-      if (!quiet) {
-        animate(hub, [{ transform: 'scale(1)' }, { transform: 'scale(.96)', offset: .55 }, { transform: 'scale(1)' }],
-          { duration: 330, easing: 'ease-in-out' });
-        if (!await tween(160, t => setAngle(-7 * (t * t * (3 - 2 * t))))) return;
-      }
-      const duration = 5200;
-      const start = quiet ? 0 : -7;
+      const duration = 4000;
       const target = (quiet ? 360 : 1440) + (360 - index * 45) % 360;
-      const seating = quiet ? 0 : 0.4;
-      const distance = target + seating - start;
       if (!quiet) {
         animate(light, [{ opacity: 0, transform: 'rotate(-35deg)' }, { opacity: .65, offset: .2 }, { opacity: .38, offset: .7 }, { opacity: 0, transform: 'rotate(75deg)' }], { duration, easing: 'ease-in-out' });
         animate(shadow, [{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(1.08)', opacity: .75, offset: .35 }, { transform: 'scaleX(1)', opacity: 1 }], { duration, easing: 'ease-in-out' });
       }
       let phase = '';
       const completed = await tween(duration, t => {
-        const angle = start + distance * travel(t);
+        const angle = target * travel(t);
         setAngle(angle);
         if (!reduced.matches) {
           const boundary = ((angle + 22.5) % 45 + 45) % 45;
@@ -145,7 +138,7 @@
           const deflection = boundary > 36 ? (boundary - 36) / 9 : boundary < 7 ? (1 - boundary / 7) ** 2 : 0;
           pointer.style.transform = `rotate(${-amplitude * deflection}deg)`;
         }
-        const next = t < .29 ? 'accelerating' : t < .75 ? 'spinning' : 'slowing';
+        const next = t < .32 ? 'accelerating' : t < .75 ? 'spinning' : 'slowing';
         if (next !== phase) {
           phase = next;
           wrap.dataset.motionPhase = next;
@@ -154,7 +147,6 @@
       });
       if (!completed) return;
       pointer.style.transform = '';
-      if (!quiet && !await tween(180, t => setAngle(target + seating * (1 - t) ** 3))) return;
       setAngle(target);
       onPhase('finished');
       wrap.dataset.motionPhase = 'finished';

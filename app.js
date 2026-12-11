@@ -56,6 +56,69 @@ async function phoneKey(value){const bytes=await crypto.subtle.digest('SHA-256',
 let key='';
 function normalized(value){let d=value.replace(/\D/g,'');if(d.length===10)d='7'+d;if(d.length===11&&d[0]==='8')d='7'+d.slice(1);return /^7\d{10}$/.test(d)?d:null;}
 const mask=p=>`+7 (${p.slice(1,4)}) ${p.slice(4,7)}-${p.slice(7,9)}-${p.slice(9)}`;
+// Format national digits while keeping +7 stable and preserving edits.
+function bindPhoneMask(input, onChange) {
+  const parse = raw => {
+    let digits = raw.replace(/\D/g, '');
+    let removed = 0;
+    if (/^\s*\+7/.test(raw)) { digits = digits.slice(1); removed++; }
+    if (digits.length > 10 && /^[78]/.test(digits)) { digits = digits.slice(1); removed++; }
+    return { digits: digits.slice(0, 10), removed };
+  };
+  const format = digits => {
+    if (!digits) return '+7 ';
+    let value = '+7 (' + digits.slice(0, 3);
+    if (digits.length >= 3) value += ')';
+    if (digits.length > 3) value += ' ' + digits.slice(3, 6);
+    if (digits.length > 6) value += '-' + digits.slice(6, 8);
+    if (digits.length > 8) value += '-' + digits.slice(8, 10);
+    return value;
+  };
+  const positions = () => [...input.value].flatMap((char, index) => /\d/.test(char) && index > 1 ? [index] : []);
+  const render = (digits, before) => {
+    input.value = format(digits);
+    const indexes = positions();
+    const caret = before >= digits.length ? input.value.length : before <= 0 ? (indexes[0] ?? 3) : indexes[before - 1] + 1;
+    input.setSelectionRange(caret, caret);
+    onChange();
+  };
+  input.addEventListener('focus', () => {
+    if (!parse(input.value).digits) { input.value = '+7 '; input.setSelectionRange(3, 3); }
+  });
+  input.addEventListener('blur', () => { if (!parse(input.value).digits) input.value = ''; });
+  input.addEventListener('input', () => {
+    const raw = input.value;
+    const caret = input.selectionStart ?? raw.length;
+    const { digits, removed } = parse(raw);
+    const before = Math.max(0, Math.min(digits.length, raw.slice(0, caret).replace(/\D/g, '').length - removed));
+    render(digits, before);
+  });
+  input.addEventListener('beforeinput', event => {
+    const kind = event.inputType || '';
+    if (event.isComposing) return;
+    if (kind.startsWith('insert') && (input.selectionStart ?? 3) < 3) {
+      input.setSelectionRange(3, Math.max(3, input.selectionEnd ?? 3));
+      return;
+    }
+    if (!kind.startsWith('delete')) return;
+    const digits = parse(input.value).digits;
+    const indexes = positions();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    let remove = indexes.flatMap((position, index) => position >= start && position < end ? [index] : []);
+    if (start === end) {
+      if (kind !== 'deleteContentBackward' && kind !== 'deleteContentForward') return;
+      const index = kind.includes('Backward')
+        ? indexes.map(position => position < start).lastIndexOf(true)
+        : indexes.findIndex(position => position >= start);
+      if (index >= 0) remove = [index];
+    }
+    event.preventDefault();
+    const next = [...digits].filter((_, index) => !remove.includes(index)).join('');
+    const before = remove.length ? remove[0] : indexes.filter(position => position < start).length;
+    render(next, before);
+  });
+}
 function stage(title,intro,view='phone'){panel.dataset.view=view;$('.promo-copy').dataset.view=view;$('.promo-copy').classList.toggle('is-checkout',view==='checkout');$('#game-title').textContent=title;$('#game-intro').textContent=intro;screen.replaceChildren();$('#game-title').focus({preventScroll:true});}
 function showError(message){const node=$('#form-error');if(node)node.textContent=message;}
 function openGame(){if(busy)return;($('#phone-input')||$('#game-title')).focus({preventScroll:true});}
@@ -67,10 +130,10 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 function lockControls(locked){screen.querySelectorAll('input,button').forEach(n=>n.disabled=locked);$('.wheel-hub').disabled=locked;$('.inline-close').disabled=locked;$('#demo-settings').disabled=locked;$('#hero-wheel').setAttribute('aria-busy',String(locked));}
 function phoneForm(focus=true){
 if(busy)return;pointWheel('rub1500',false);$('#wheel-status').textContent='Без пустых секторов. Только полезные подарки.';stage('Подарок будет вашим','Введите телефон — после вращения сохраним за ним подарок. Без SMS-кода.');
-screen.innerHTML=`<form id="phone-form"><label for="phone-input">Номер телефона</label><div class="inline-phone-row"><input id="phone-input" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" autocomplete="off" required aria-describedby="phone-help"><button class="primary" id="spin-button" type="submit" disabled>Крутить колесо</button></div><p class="field-help visually-hidden" id="phone-help">Введите номер, чтобы появилась возможность крутить колесо.</p><label class="consent"><input type="checkbox" required><span>Принимаю <a href="#rules" id="rules-link">условия акции</a>. В демо данные сохраняются в браузере.</span></label><p class="error" id="form-error" role="alert"></p></form><p class="phone-promise">${gift}<span>Подарок закрепляется за номером телефона.</span></p>`;
+screen.innerHTML=`<form id="phone-form"><label for="phone-input">Номер телефона</label><div class="inline-phone-row"><input id="phone-input" type="tel" inputmode="tel" placeholder="+7 900 000-00-00" autocomplete="tel" required aria-describedby="phone-help"><button class="primary" id="spin-button" type="submit" disabled>Крутить колесо</button></div><p class="field-help visually-hidden" id="phone-help">Введите номер, чтобы появилась возможность крутить колесо.</p><label class="consent"><input type="checkbox" required><span>Принимаю <a href="#rules" id="rules-link">условия акции</a>. В демо данные сохраняются в браузере.</span></label><p class="error" id="form-error" role="alert"></p></form><p class="phone-promise">${gift}<span>Подарок закрепляется за номером телефона.</span></p>`;
 $('#phone-input').value=phone?mask(phone):'';
 const update=()=>{const valid=!!normalized($('#phone-input').value);$('#spin-button').disabled=!valid;$('#phone-help').textContent=valid?'Номер введён. Нажмите «Крутить колесо», чтобы получить подарок.':'Введите номер, чтобы появилась возможность крутить колесо.';showError('');};
-$('#phone-input').oninput=update;update();
+bindPhoneMask($('#phone-input'),update);update();
 $('#rules-link').onclick=()=>$('#rules').open=true;
 $('#phone-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const value=normalized($('#phone-input').value);if(!value){showError('Введите номер целиком, например +7 (900) 000-00-00.');return;}busy=true;lockControls(true);phone=value;
 try{key=await phoneKey(phone);await spin();}catch{showError('Не удалось сохранить результат. Проверьте доступ к хранилищу браузера и попробуйте снова.');}finally{busy=false;lockControls(false);if($('#spin-button'))$('#spin-button').textContent='Крутить колесо';}};
