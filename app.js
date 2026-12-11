@@ -20,7 +20,7 @@ async function phoneKey(value){const bytes=await crypto.subtle.digest('SHA-256',
 let key='';
 function normalized(value){let d=value.replace(/\D/g,'');if(d.length===10)d='7'+d;if(d.length===11&&d[0]==='8')d='7'+d.slice(1);return /^7\d{10}$/.test(d)?d:null;}
 const mask=p=>`+7 (${p.slice(1,4)}) ${p.slice(4,7)}-${p.slice(7,9)}-${p.slice(9)}`;
-function stage(title,intro,step){$('#dialog-title').textContent=title;$('#dialog-intro').textContent=intro;$('#step-line').innerHTML=[1,2,3].map(n=>`<span class="${n<=step?'done':''}"></span>`).join('');screen.replaceChildren();dialog.scrollTop=0;}
+function stage(title,intro,step){$('#dialog-title').textContent=title;$('#dialog-intro').textContent=intro;$('#step-line').innerHTML=[1,2,3].map(n=>`<span class="${n<=step?'done':''}"></span>`).join('');screen.replaceChildren();dialog.scrollTop=0;$('#dialog-title').tabIndex=-1;$('#dialog-title').focus({preventScroll:true});}
 function showError(message){const node=$('#form-error');if(node)node.textContent=message;}
 function openGame(){if(!dialog.open){dialog.showModal();if(award)result(true);else phoneForm();}}
 document.querySelectorAll('[data-open]').forEach(n=>n.addEventListener('click',openGame));
